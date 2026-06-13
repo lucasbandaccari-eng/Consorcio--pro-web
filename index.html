@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>ConsorcioPRO</title>
+
+  <!-- PWA / instalación como app -->
+  <meta name="theme-color" content="#0F1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ConsorcioPRO" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2718%27 fill=%27%230F1117%27/%3E%3Crect x=%2728%27 y=%2722%27 width=%2744%27 height=%2756%27 rx=%273%27 fill=%27%233B7FFF%27/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%230F1117%27/%3E%3Crect x=%2722%27 y=%2716%27 width=%2756%27 height=%2768%27 rx=%274%27 fill=%27%233B7FFF%27/%3E%3C/svg%3E" />
+
+  <link rel="manifest" href="data:application/manifest+json,%7B%22short_name%22%3A%22ConsorcioPRO%22%2C%22name%22%3A%22ConsorcioPRO%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22theme_color%22%3A%22%230F1117%22%2C%22background_color%22%3A%22%230F1117%22%7D" />
+
+  <style>body { margin: 0; background: #0F1117; }</style>
+
+  <!-- React + Babel (CDN, sin necesidad de build) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js" crossorigin></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef } = React;
+
+
+const FONTS = `@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@400;500;600&display=swap');`;
+
+const css = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0F1117;
+    --panel: #1A1D27;
+    --panel2: #21253A;
+    --border: #2A2E42;
+    --blue: #3B7FFF;
+    --blue-dim: rgba(59,127,255,0.12);
+    --red: #FF4D4D;
+    --red-dim: rgba(255,77,77,0.12);
+    --amber: #F5A623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --green: #2ECC8F;
+    --green-dim: rgba(46,204,143,0.12);
+    --text: #F0F2F8;
+    --text2: #8B90A8;
+    --text3: #5A607A;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 4px; } 
+  ::-webkit-scrollbar-track { background: var(--panel); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  @keyframes slideIn { from{transform:translateX(-10px);opacity:0} to{transform:translateX(0);opacity:1} }
+  @keyframes fadeUp { from{transform:translateY(8px);opacity:0} to{transform:translateY(0);opacity:1} }
+  @keyframes typingDot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-4px)} }
+  @keyframes badgePulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,77,77,0.4)} 50%{box-shadow:0 0 0 6px rgba(255,77,77,0)} }
+
+  @media (max-width: 860px) {
+    .app-sidebar { width: 64px !important; }
+    .app-sidebar .nav-label, .app-sidebar .sidebar-text { display: none !important; }
+    .app-main { margin-left: 64px !important; padding: 16px !important; }
+  }
+`;
+
+// ─── DATA ───────────────────────────────────────────────────────────
+const EDIFICIOS = [
+  { id: 1, nombre: "Lavalle 1234", unidades: 12, color: "#3B7FFF" },
+  { id: 2, nombre: "Corrientes 567", unidades: 8, color: "#2ECC8F" },
+  { id: 3, nombre: "Belgrano 890", unidades: 20, color: "#F5A623" },
+  { id: 4, nombre: "Palermo 321", unidades: 15, color: "#FF6B9D" },
+];
+
+const PROVEEDORES = [
+  { id: 1, nombre: "Juan Martínez", tipo: "plomero", emoji: "🔧", tel: "1134567890", edificios: [1,2,3,4] },
+  { id: 2, nombre: "Pedro Gómez", tipo: "electricista", emoji: "⚡", tel: "1145678901", edificios: [1,2,3,4] },
+  { id: 3, nombre: "Ascensores SA", tipo: "ascensor", emoji: "🛗", tel: "1156789012", edificios: [3,4] },
+  { id: 4, nombre: "Carlos Encargado", tipo: "encargado", emoji: "🧹", tel: "1167890123", edificios: [1] },
+  { id: 5, nombre: "Luis Gasista", tipo: "gasista", emoji: "🔥", tel: "1178901234", edificios: [1,2,3,4] },
+  { id: 6, nombre: "Mario Cerrajero", tipo: "cerrajero", emoji: "🔑", tel: "1189012345", edificios: [1,2,3,4] },
+];
+
+const INIT_RECLAMOS = [
+  { id: 47, edificioId: 1, unidad: "3°B", residente: "Ana López", tipo: "plomería", descripcion: "Pérdida de agua en la cocina", prioridad: "normal", estado: "en_gestion", fecha: "2024-06-05 09:14", proveedorId: 1, costo: 45000, proveedorConfirmo: true },
+  { id: 48, edificioId: 3, unidad: "PB", residente: "Roberto Silva", tipo: "gas", descripcion: "Olor a gas en el pasillo", prioridad: "urgente", estado: "abierto", fecha: "2024-06-05 10:32", proveedorId: 5, costo: null, proveedorConfirmo: false },
+  { id: 49, edificioId: 4, unidad: "—", residente: "María Torres", tipo: "ascensor", descripcion: "Ascensor parado piso 2", prioridad: "urgente", estado: "en_gestion", fecha: "2024-06-05 08:55", proveedorId: 3, costo: null, proveedorConfirmo: true },
+  { id: 50, edificioId: 2, unidad: "2°A", residente: "Jorge Ruiz", tipo: "electricidad", descripcion: "No hay luz en el pasillo", prioridad: "normal", estado: "resuelto", fecha: "2024-06-04 16:20", proveedorId: 2, costo: 30000, proveedorConfirmo: true },
+  { id: 51, edificioId: 1, unidad: "1°C", residente: "Marta Fernández", tipo: "limpieza", descripcion: "Basura acumulada en planta baja", prioridad: "baja", estado: "abierto", fecha: "2024-06-05 11:00", proveedorId: 4, costo: null, proveedorConfirmo: false },
+  { id: 52, edificioId: 3, unidad: "4°A", residente: "Diego Castro", tipo: "plomería", descripcion: "Filtración en el techo del baño", prioridad: "normal", estado: "en_gestion", fecha: "2024-06-04 14:10", proveedorId: 1, costo: null, proveedorConfirmo: true },
+  { id: 53, edificioId: 4, unidad: "5°B", residente: "Laura Méndez", tipo: "conflicto", descripcion: "El plomero no sabía y discutió con ella", prioridad: "urgente", estado: "escalar_admin", fecha: "2024-06-05 12:00", proveedorId: null, costo: null, proveedorConfirmo: false },
+];
+
+// Gastos fijos / recurrentes — se repiten automáticamente cada mes
+const GASTOS_FIJOS_INIT = [
+  { id: 1, edificioId: 1, concepto: "Sueldo encargado", monto: 150000, reparto: "coeficiente" },
+  { id: 2, edificioId: 1, concepto: "Limpieza mensual", monto: 80000, reparto: "coeficiente" },
+  { id: 3, edificioId: 1, concepto: "Seguro edificio", monto: 25000, reparto: "coeficiente" },
+  { id: 4, edificioId: 2, concepto: "Sueldo encargado", monto: 130000, reparto: "coeficiente" },
+  { id: 5, edificioId: 2, concepto: "Limpieza mensual", monto: 60000, reparto: "coeficiente" },
+  { id: 6, edificioId: 3, concepto: "Sueldo encargado", monto: 160000, reparto: "coeficiente" },
+  { id: 7, edificioId: 3, concepto: "Limpieza mensual", monto: 90000, reparto: "coeficiente" },
+  { id: 8, edificioId: 3, concepto: "Mantenimiento ascensor", monto: 45000, reparto: "coeficiente" },
+  { id: 9, edificioId: 4, concepto: "Sueldo encargado", monto: 155000, reparto: "coeficiente" },
+  { id: 10, edificioId: 4, concepto: "Limpieza mensual", monto: 85000, reparto: "coeficiente" },
+];
+
+// Gastos extraordinarios / puntuales — se cargan manualmente cuando aparecen
+const GASTOS_EXTRA_INIT = [
+  { id: 101, edificioId: 1, concepto: "Pintura palier PB", monto: 60000, tipo: "extraordinario", reparto: "coeficiente", fecha: "2024-06-02" },
+];
+
+const TIPOS_REPARTO = {
+  coeficiente: { label: "Por coeficiente", desc: "Se reparte entre todas las unidades según su %", emoji: "📐" },
+  igualitario: { label: "Partes iguales", desc: "Se divide en partes iguales entre todas las unidades", emoji: "➗" },
+  unidad: { label: "Solo una unidad", desc: "Lo paga únicamente la unidad afectada", emoji: "🎯" },
+};
+
+// Genera las unidades de cada edificio con su coeficiente (sumando 100%)
+function generarUnidades(edificio) {
+  const n = edificio.unidades;
+  const nombres = [];
+  let piso = 0;
+  const letras = ["A", "B", "C", "D"];
+  nombres.push("PB");
+  while (nombres.length < n) {
+    piso++;
+    for (let l = 0; l < letras.length && nombres.length < n; l++) {
+      nombres.push(`${piso}°${letras[l]}`);
+    }
+  }
+  const coef = +(100 / n).toFixed(2);
+  const coefs = nombres.map(() => coef);
+  const diff = +(100 - coef * n).toFixed(2);
+  coefs[coefs.length - 1] = +(coefs[coefs.length - 1] + diff).toFixed(2);
+  return nombres.map((nom, i) => ({ unidad: nom, coef: coefs[i] }));
+}
+
+const UNIDADES = Object.fromEntries(EDIFICIOS.map(e => [e.id, generarUnidades(e)]));
+
+// Bot response AI simulation
+const BOT_RESPONSES = {
+  plomería: [
+    (name, rec) => `Hola ${name}! 👋 Anotamos lo de ${rec.toLowerCase()}, qué molestia la verdad. Ya le avisamos a Juan el plomero y nos dijo que pasa a verlo. Te avisamos acá mismo con las novedades 🙌`,
+    (name) => `${name}, recibimos tu mensaje! 🔧 Ya coordinamos con el plomero para que lo revise. Cualquier duda, estamos acá.`,
+  ],
+  electricidad: [
+    (name) => `Hola ${name}! ⚡ Tomamos nota del problema eléctrico. Pedro ya está al tanto y va a pasar en breve. Gracias por avisar!`,
+    (name) => `${name}, listo! Ya avisamos al electricista. Te mandamos novedades por acá 👍`,
+  ],
+  ascensor: [
+    (name) => `${name}, entendemos lo incómodo que es esto 😔 Ya contactamos a la empresa de ascensores con carácter urgente. Nos confirmaron que envían técnico hoy. Disculpá las molestias!`,
+  ],
+  gas: [
+    (name) => `${name}, esto lo tomamos como URGENTE 🚨 Ya llamamos al gasista y notificamos al administrador. Por favor no uses llamas ni interruptores en esa zona hasta que llegue el técnico. Gracias por avisar rápido!`,
+  ],
+  limpieza: [
+    (name) => `Hola ${name}! 🧹 Le pasamos el aviso al encargado ahora mismo. Lo va a resolver a la brevedad. Gracias!`,
+  ],
+  conflicto: [
+    (name) => `${name}, entiendo tu molestia y tenés toda la razón en reclamar 😔 Eso no debería haber pasado. La administradora te va a llamar personalmente hoy para resolverlo. Lamentamos mucho lo ocurrido.`,
+  ],
+  default: [
+    (name) => `Hola ${name}! Recibimos tu mensaje y ya lo estamos viendo. Te avisamos con novedades pronto 🙌`,
+  ],
+};
+
+function getBotResponse(tipo, nombre, descripcion) {
+  const responses = BOT_RESPONSES[tipo] || BOT_RESPONSES.default;
+  const fn = responses[Math.floor(Math.random() * responses.length)];
+  return fn(nombre.split(" ")[0], descripcion);
+}
+
+// ─── COMPONENTS ─────────────────────────────────────────────────────
+
+function Badge({ prioridad }) {
+  const map = {
+    urgente: { color: "var(--red)", bg: "var(--red-dim)", label: "🔴 Urgente" },
+    normal: { color: "var(--amber)", bg: "var(--amber-dim)", label: "🟡 Normal" },
+    baja: { color: "var(--green)", bg: "var(--green-dim)", label: "🟢 Baja" },
+    escalar_admin: { color: "var(--red)", bg: "var(--red-dim)", label: "🚨 Escalar" },
+  };
+  const s = map[prioridad] || map.baja;
+  return (
+    <span style={{
+      background: s.bg, color: s.color, border: `1px solid ${s.color}30`,
+      borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 600,
+      fontFamily: "'JetBrains Mono', monospace",
+      animation: prioridad === "urgente" ? "badgePulse 2s infinite" : "none",
+    }}>{s.label}</span>
+  );
+}
+
+function EstadoBadge({ estado }) {
+  const map = {
+    abierto: { color: "var(--amber)", label: "Abierto" },
+    en_gestion: { color: "var(--blue)", label: "En gestión" },
+    resuelto: { color: "var(--green)", label: "Resuelto" },
+    escalar_admin: { color: "var(--red)", label: "⚠️ Admin" },
+  };
+  const s = map[estado] || map.abierto;
+  return (
+    <span style={{
+      color: s.color, fontSize: 11, fontWeight: 600,
+      fontFamily: "'JetBrains Mono', monospace",
+    }}>● {s.label}</span>
+  );
+}
+
+// ─── SIDEBAR ────────────────────────────────────────────────────────
+function Sidebar({ activeSection, setActiveSection, edificioActivo, setEdificioActivo, reclamos }) {
+  const urgentes = reclamos.filter(r => r.prioridad === "urgente" && r.estado !== "resuelto").length;
+  const nav = [
+    { id: "dashboard", label: "Dashboard", icon: "⊞" },
+    { id: "reclamos", label: "Reclamos", icon: "📋", badge: urgentes },
+    { id: "whatsapp", label: "Bot WhatsApp", icon: "💬" },
+    { id: "proveedores", label: "Proveedores", icon: "👷" },
+    { id: "gastos", label: "Gastos", icon: "🧾" },
+    { id: "expensas", label: "Expensas", icon: "💰" },
+    { id: "links", label: "App Residente", icon: "📱" },
+  ];
+
+  return (
+    <div className="app-sidebar" style={{
+      width: 220, minHeight: "100vh", background: "var(--panel)",
+      borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column",
+      position: "fixed", top: 0, left: 0, zIndex: 100,
+    }}>
+      <div className="sidebar-text" style={{ padding: "20px 16px 12px", borderBottom: "1px solid var(--border)" }}>
+        <div style={{ fontSize: 13, color: "var(--blue)", fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", marginBottom: 4 }}>ConsorcioPRO</div>
+        <div style={{ fontSize: 11, color: "var(--text3)" }}>Sistema de Administración</div>
+      </div>
+
+      <div className="sidebar-text" style={{ padding: "12px 8px", borderBottom: "1px solid var(--border)" }}>
+        <div style={{ fontSize: 10, color: "var(--text3)", textTransform: "uppercase", letterSpacing: 1, padding: "0 8px", marginBottom: 6 }}>Edificios</div>
+        {EDIFICIOS.map(e => {
+          const urg = reclamos.filter(r => r.edificioId === e.id && r.prioridad === "urgente" && r.estado !== "resuelto").length;
+          return (
+            <div key={e.id} onClick={() => setEdificioActivo(edificioActivo === e.id ? null : e.id)}
+              style={{
+                display: "flex", alignItems: "center", gap: 8, padding: "7px 8px",
+                borderRadius: 8, cursor: "pointer", marginBottom: 2,
+                background: edificioActivo === e.id ? "var(--panel2)" : "transparent",
+                transition: "all 0.15s",
+              }}>
+              <div style={{ width: 8, height: 8, borderRadius: "50%", background: e.color, flexShrink: 0 }} />
+              <span style={{ fontSize: 12, color: edificioActivo === e.id ? "var(--text)" : "var(--text2)", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.nombre}</span>
+              {urg > 0 && <span style={{ background: "var(--red)", color: "#fff", borderRadius: 10, padding: "1px 5px", fontSize: 9, fontWeight: 700 }}>{urg}</span>}
+            </div>
+          );
+        })}
+      </div>
+
+      <nav style={{ padding: "12px 8px", flex: 1 }}>
+        <div className="sidebar-text" style={{ fontSize: 10, color: "var(--text3)", textTransform: "uppercase", letterSpacing: 1, padding: "0 8px", marginBottom: 6 }}>Menú</div>
+        {nav.map(item => (
+          <div key={item.id} onClick={() => setActiveSection(item.id)} title={item.label}
+            style={{
+              display: "flex", alignItems: "center", gap: 10, padding: "9px 10px",
+              borderRadius: 8, cursor: "pointer", marginBottom: 2,
+              background: activeSection === item.id ? "var(--blue-dim)" : "transparent",
+              borderLeft: activeSection === item.id ? "2px solid var(--blue)" : "2px solid transparent",
+              transition: "all 0.15s",
+            }}>
+            <span style={{ fontSize: 14 }}>{item.icon}</span>
+            <span className="nav-label" style={{ fontSize: 13, color: activeSection === item.id ? "var(--blue)" : "var(--text2)", fontWeight: activeSection === item.id ? 600 : 400, flex: 1 }}>{item.label}</span>
+            {item.badge > 0 && <span style={{ background: "var(--red)", color: "#fff", borderRadius: 10, padding: "1px 6px", fontSize: 9, fontWeight: 700, animation: "badgePulse 2s infinite" }}>{item.badge}</span>}
+          </div>
+        ))}
+      </nav>
+
+      <div className="sidebar-text" style={{ padding: "12px 16px", borderTop: "1px solid var(--border)", fontSize: 11, color: "var(--text3)" }}>
+        v1.0 · Junio 2024
+      </div>
+    </div>
+  );
+}
+
+// ─── DASHBOARD ──────────────────────────────────────────────────────
+function Dashboard({ reclamos, edificioActivo }) {
+  const filtered = edificioActivo ? reclamos.filter(r => r.edificioId === edificioActivo) : reclamos;
+  const urgentes = filtered.filter(r => r.prioridad === "urgente" && r.estado !== "resuelto");
+  const enGestion = filtered.filter(r => r.estado === "en_gestion");
+  const resueltos = filtered.filter(r => r.estado === "resuelto");
+  const abiertos = filtered.filter(r => r.estado === "abierto");
+
+  const stats = [
+    { label: "Urgentes", value: urgentes.length, color: "var(--red)", bg: "var(--red-dim)", icon: "🔴" },
+    { label: "Abiertos", value: abiertos.length, color: "var(--amber)", bg: "var(--amber-dim)", icon: "📂" },
+    { label: "En gestión", value: enGestion.length, color: "var(--blue)", bg: "var(--blue-dim)", icon: "⚙️" },
+    { label: "Resueltos", value: resueltos.length, color: "var(--green)", bg: "var(--green-dim)", icon: "✅" },
+  ];
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ marginBottom: 24 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
+          {edificioActivo ? EDIFICIOS.find(e => e.id === edificioActivo)?.nombre : "Todos los edificios"}
+        </h1>
+        <p style={{ color: "var(--text2)", fontSize: 13 }}>Resumen operativo · Junio 2024</p>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
+        {stats.map(s => (
+          <div key={s.label} style={{
+            background: s.bg, border: `1px solid ${s.color}25`, borderRadius: 12, padding: "16px 18px",
+          }}>
+            <div style={{ fontSize: 22, marginBottom: 6 }}>{s.icon}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, color: s.color, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1 }}>{s.value}</div>
+            <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {urgentes.length > 0 && (
+        <div style={{ background: "var(--red-dim)", border: "1px solid var(--red)30", borderRadius: 12, padding: 16, marginBottom: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "var(--red)", marginBottom: 12 }}>🚨 Requieren atención inmediata</div>
+          {urgentes.map(r => {
+            const ed = EDIFICIOS.find(e => e.id === r.edificioId);
+            return (
+              <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0", borderBottom: "1px solid var(--border)30" }}>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--red)" }}>#{r.id}</span>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: ed?.color }} />
+                <span style={{ fontSize: 12, color: "var(--text2)" }}>{ed?.nombre}</span>
+                <span style={{ fontSize: 12, flex: 1 }}>{r.descripcion}</span>
+                <span style={{ fontSize: 11, color: "var(--text3)" }}>{r.residente}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+        {EDIFICIOS.filter(e => !edificioActivo || e.id === edificioActivo).map(e => {
+          const edReclamos = reclamos.filter(r => r.edificioId === e.id);
+          const urg = edReclamos.filter(r => r.prioridad === "urgente" && r.estado !== "resuelto").length;
+          const pend = edReclamos.filter(r => r.estado !== "resuelto").length;
+          return (
+            <div key={e.id} style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                <div style={{ width: 10, height: 10, borderRadius: "50%", background: e.color }} />
+                <span style={{ fontWeight: 600, fontSize: 13 }}>{e.nombre}</span>
+                <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--text3)" }}>{e.unidades} unidades</span>
+              </div>
+              <div style={{ display: "flex", gap: 16 }}>
+                <div><div style={{ fontSize: 20, fontWeight: 700, color: "var(--red)", fontFamily: "'JetBrains Mono', monospace" }}>{urg}</div><div style={{ fontSize: 11, color: "var(--text3)" }}>Urgentes</div></div>
+                <div><div style={{ fontSize: 20, fontWeight: 700, color: "var(--amber)", fontFamily: "'JetBrains Mono', monospace" }}>{pend}</div><div style={{ fontSize: 11, color: "var(--text3)" }}>Pendientes</div></div>
+                <div><div style={{ fontSize: 20, fontWeight: 700, color: "var(--green)", fontFamily: "'JetBrains Mono', monospace" }}>{edReclamos.filter(r => r.estado === "resuelto").length}</div><div style={{ fontSize: 11, color: "var(--text3)" }}>Resueltos</div></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── RECLAMOS ───────────────────────────────────────────────────────
+function Reclamos({ reclamos, setReclamos, edificioActivo }) {
+  const [showForm, setShowForm] = useState(false);
+  const [filterEstado, setFilterEstado] = useState("todos");
+  const [nuevo, setNuevo] = useState({ edificioId: 1, unidad: "", residente: "", tipo: "plomería", descripcion: "", prioridad: "normal" });
+
+  const filtered = reclamos
+    .filter(r => !edificioActivo || r.edificioId === edificioActivo)
+    .filter(r => filterEstado === "todos" || r.estado === filterEstado)
+    .sort((a, b) => {
+      const pri = { urgente: 0, escalar_admin: 1, normal: 2, baja: 3 };
+      return (pri[a.prioridad] ?? 4) - (pri[b.prioridad] ?? 4);
+    });
+
+  function cargarReclamo() {
+    const id = Math.max(...reclamos.map(r => r.id)) + 1;
+    const prov = PROVEEDORES.find(p => p.tipo === nuevo.tipo.replace("ía", "ero").replace("electricidad", "electricista").replace("limpieza", "encargado").replace("gas", "gasista").replace("ascensor", "ascensor") && p.edificios.includes(nuevo.edificioId));
+    const rec = { ...nuevo, id, estado: "abierto", fecha: new Date().toLocaleString("es-AR"), proveedorId: prov?.id || null, costo: null, proveedorConfirmo: false };
+    setReclamos([rec, ...reclamos]);
+    setShowForm(false);
+    setNuevo({ edificioId: 1, unidad: "", residente: "", tipo: "plomería", descripcion: "", prioridad: "normal" });
+  }
+
+  function cambiarEstado(id, estado) {
+    setReclamos(reclamos.map(r => r.id === id ? { ...r, estado } : r));
+  }
+
+  function cargarCosto(id, costo) {
+    setReclamos(reclamos.map(r => r.id === id ? { ...r, costo: Number(costo), estado: "resuelto" } : r));
+  }
+
+  const inputStyle = { background: "var(--panel2)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", color: "var(--text)", fontSize: 13, width: "100%", fontFamily: "'Sora', sans-serif" };
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+        <div>
+          <h1 style={{ fontSize: 22, fontWeight: 700 }}>Reclamos</h1>
+          <p style={{ color: "var(--text2)", fontSize: 13 }}>{filtered.length} reclamos encontrados</p>
+        </div>
+        <button onClick={() => setShowForm(!showForm)} style={{
+          background: "var(--blue)", color: "#fff", border: "none", borderRadius: 8, padding: "9px 16px",
+          fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif",
+        }}>+ Nuevo reclamo</button>
+      </div>
+
+      {showForm && (
+        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 20 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Cargar nuevo reclamo</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+            <select value={nuevo.edificioId} onChange={e => setNuevo({ ...nuevo, edificioId: Number(e.target.value) })} style={inputStyle}>
+              {EDIFICIOS.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+            </select>
+            <input placeholder="Unidad (ej: 3°B)" value={nuevo.unidad} onChange={e => setNuevo({ ...nuevo, unidad: e.target.value })} style={inputStyle} />
+            <input placeholder="Nombre del residente" value={nuevo.residente} onChange={e => setNuevo({ ...nuevo, residente: e.target.value })} style={inputStyle} />
+            <select value={nuevo.tipo} onChange={e => setNuevo({ ...nuevo, tipo: e.target.value })} style={inputStyle}>
+              {["plomería", "electricidad", "ascensor", "limpieza", "gas", "cerrajería", "conflicto", "otro"].map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+            <select value={nuevo.prioridad} onChange={e => setNuevo({ ...nuevo, prioridad: e.target.value })} style={inputStyle}>
+              <option value="urgente">🔴 Urgente</option>
+              <option value="normal">🟡 Normal</option>
+              <option value="baja">🟢 Baja</option>
+            </select>
+            <input placeholder="Descripción breve" value={nuevo.descripcion} onChange={e => setNuevo({ ...nuevo, descripcion: e.target.value })} style={inputStyle} />
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={cargarReclamo} style={{ background: "var(--blue)", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>Guardar</button>
+            <button onClick={() => setShowForm(false)} style={{ background: "var(--panel2)", color: "var(--text2)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 16px", fontSize: 13, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>Cancelar</button>
+          </div>
+        </div>
+      )}
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        {["todos", "abierto", "en_gestion", "resuelto", "escalar_admin"].map(e => (
+          <button key={e} onClick={() => setFilterEstado(e)} style={{
+            background: filterEstado === e ? "var(--blue-dim)" : "var(--panel)", color: filterEstado === e ? "var(--blue)" : "var(--text2)",
+            border: `1px solid ${filterEstado === e ? "var(--blue)" : "var(--border)"}`, borderRadius: 8,
+            padding: "6px 12px", fontSize: 12, cursor: "pointer", fontFamily: "'Sora', sans-serif",
+          }}>{{ todos: "Todos", abierto: "Abiertos", en_gestion: "En gestión", resuelto: "Resueltos", escalar_admin: "⚠️ Escalar" }[e]}</button>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {filtered.map(r => {
+          const ed = EDIFICIOS.find(e => e.id === r.edificioId);
+          const prov = PROVEEDORES.find(p => p.id === r.proveedorId);
+          return (
+            <div key={r.id} style={{
+              background: "var(--panel)", border: `1px solid ${r.prioridad === "urgente" ? "var(--red)40" : "var(--border)"}`,
+              borderRadius: 12, padding: "14px 16px", animation: "slideIn 0.2s ease",
+              borderLeft: `3px solid ${r.prioridad === "urgente" ? "var(--red)" : r.prioridad === "normal" ? "var(--amber)" : "var(--green)"}`,
+            }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "var(--text3)", paddingTop: 2 }}>#{r.id}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: ed?.color, flexShrink: 0 }} />
+                    <span style={{ fontSize: 12, color: "var(--text2)" }}>{ed?.nombre}</span>
+                    {r.unidad && <span style={{ fontSize: 11, color: "var(--text3)", background: "var(--panel2)", padding: "1px 6px", borderRadius: 4 }}>{r.unidad}</span>}
+                    <Badge prioridad={r.prioridad} />
+                    <EstadoBadge estado={r.estado} />
+                  </div>
+                  <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 4 }}>{r.descripcion}</div>
+                  <div style={{ display: "flex", gap: 12, fontSize: 11, color: "var(--text3)", flexWrap: "wrap" }}>
+                    <span>👤 {r.residente}</span>
+                    {prov && <span>{prov.emoji} {prov.nombre} {r.proveedorConfirmo ? "✓" : "⏳"}</span>}
+                    {r.costo && <span style={{ color: "var(--green)" }}>💲 ${r.costo.toLocaleString("es-AR")}</span>}
+                    <span>🕐 {r.fecha}</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                  {r.estado === "abierto" && <button onClick={() => cambiarEstado(r.id, "en_gestion")} style={{ background: "var(--blue-dim)", color: "var(--blue)", border: "1px solid var(--blue)40", borderRadius: 6, padding: "4px 10px", fontSize: 11, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>Gestionar</button>}
+                  {r.estado === "en_gestion" && !r.costo && (
+                    <input placeholder="$ costo" onBlur={e => e.target.value && cargarCosto(r.id, e.target.value)}
+                      style={{ background: "var(--panel2)", border: "1px solid var(--border)", borderRadius: 6, padding: "4px 8px", color: "var(--text)", fontSize: 11, width: 90, fontFamily: "'JetBrains Mono', monospace" }} />
+                  )}
+                  {r.estado !== "resuelto" && <button onClick={() => cambiarEstado(r.id, "resuelto")} style={{ background: "var(--green-dim)", color: "var(--green)", border: "1px solid var(--green)40", borderRadius: 6, padding: "4px 10px", fontSize: 11, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>✓ Resolver</button>}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── WHATSAPP BOT ────────────────────────────────────────────────────
+function WhatsAppBot({ reclamos, setReclamos }) {
+  const [edificioSel, setEdificioSel] = useState(1);
+  const [mensaje, setMensaje] = useState("");
+  const [chats, setChats] = useState({
+    1: [
+      { from: "bot", text: "Hola a todos! 👋 Soy el asistente de la administración. Estoy acá para recibir sus reclamos y consultas las 24hs. ¿En qué los puedo ayudar?", time: "09:00" },
+      { from: "Ana López", text: "Hola! Hay una pérdida de agua en mi cocina", time: "09:14" },
+      { from: "bot", text: "Hola Ana! 👋 Anotamos lo de la pérdida de agua, qué molestia la verdad. Ya le avisamos a Juan el plomero y nos dijo que pasa a verlo. Te avisamos acá mismo con las novedades 🙌", time: "09:14" },
+    ],
+    2: [{ from: "bot", text: "Hola a todos! 👋 Soy el asistente de la administración. Estoy acá para recibir sus reclamos y consultas. ¿En qué los puedo ayudar?", time: "08:00" }],
+    3: [
+      { from: "bot", text: "Buenos días! 😊 Cualquier reclamo o consulta, escríbanme acá.", time: "08:00" },
+      { from: "Roberto Silva", text: "Hay olor a gas en el pasillo de PB, estamos preocupados", time: "10:32" },
+      { from: "bot", text: "Roberto, esto lo tomamos como URGENTE 🚨 Ya llamamos al gasista y notificamos al administrador. Por favor no uses llamas ni interruptores en esa zona hasta que llegue el técnico. Gracias por avisar rápido!", time: "10:32" },
+    ],
+    4: [
+      { from: "bot", text: "Hola! Soy el asistente del edificio. Cualquier reclamo, escríban acá 🙌", time: "08:00" },
+      { from: "Laura Méndez", text: "El plomero que mandaron no sabía nada, me dejó todo peor y encima me faltó el respeto. Esto es un desastre", time: "12:00" },
+      { from: "bot", text: "Laura, entiendo tu molestia y tenés toda la razón en reclamar 😔 Eso no debería haber pasado. La administradora te va a llamar personalmente hoy para resolverlo. Lamentamos mucho lo ocurrido.", time: "12:01" },
+      { from: "🔔 Admin", text: "⚠️ ALERTA INTERNA: Conflicto con residente Laura Méndez (5°B). Requiere llamado urgente.", time: "12:01", isAlert: true },
+    ],
+  });
+  const [typing, setTyping] = useState(false);
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chats, edificioSel]);
+
+  function detectarTipo(msg) {
+    const m = msg.toLowerCase();
+    if (m.includes("gas") || m.includes("olor")) return "gas";
+    if (m.includes("ascensor") || m.includes("lift") || m.includes("elevador")) return "ascensor";
+    if (m.includes("luz") || m.includes("electri") || m.includes("corte")) return "electricidad";
+    if (m.includes("agua") || m.includes("caño") || m.includes("pérdida") || m.includes("humedad") || m.includes("filtración")) return "plomería";
+    if (m.includes("limpieza") || m.includes("basura") || m.includes("sucio")) return "limpieza";
+    if (m.includes("no sab") || m.includes("faltó") || m.includes("desastre") || m.includes("molest") || m.includes("pésim")) return "conflicto";
+    return "default";
+  }
+
+  function enviar() {
+    if (!mensaje.trim()) return;
+    const now = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+    const nuevoMensaje = { from: "Vos", text: mensaje, time: now };
+    const tipo = detectarTipo(mensaje);
+    const msgText = mensaje;
+    setChats(prev => ({ ...prev, [edificioSel]: [...(prev[edificioSel] || []), nuevoMensaje] }));
+    setMensaje("");
+    setTyping(true);
+
+    setTimeout(() => {
+      const botResp = getBotResponse(tipo, "vecino/a", msgText);
+      const botMsg = { from: "bot", text: botResp, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) };
+      setTyping(false);
+      setChats(prev => ({ ...prev, [edificioSel]: [...(prev[edificioSel] || []), botMsg] }));
+
+      if (tipo === "conflicto") {
+        setTimeout(() => {
+          const alert = { from: "🔔 Admin", text: "⚠️ ALERTA INTERNA: Conflicto detectado. Se requiere intervención del administrador.", time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }), isAlert: true };
+          setChats(prev => ({ ...prev, [edificioSel]: [...(prev[edificioSel] || []), alert] }));
+        }, 800);
+      }
+
+      // Create ticket
+      const id = Math.max(...reclamos.map(r => r.id)) + 1;
+      const prov = PROVEEDORES.find(p => p.tipo.includes(tipo.replace("ía","ero").replace("electricidad","electricista").replace("limpieza","encargado").replace("gas","gasista")) && p.edificios.includes(edificioSel));
+      setReclamos(prev => [{
+        id, edificioId: edificioSel, unidad: "—", residente: "Residente (WhatsApp)", tipo, descripcion: msgText,
+        prioridad: tipo === "gas" || tipo === "conflicto" ? "urgente" : "normal",
+        estado: tipo === "conflicto" ? "escalar_admin" : "abierto",
+        fecha: new Date().toLocaleString("es-AR"), proveedorId: prov?.id || null, costo: null, proveedorConfirmo: false,
+      }, ...prev]);
+    }, 1800);
+  }
+
+  const ed = EDIFICIOS.find(e => e.id === edificioSel);
+  const msgs = chats[edificioSel] || [];
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700 }}>Bot WhatsApp</h1>
+        <p style={{ color: "var(--text2)", fontSize: 13 }}>Simulador de grupos por edificio · Respuestas con IA</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+        {EDIFICIOS.map(e => (
+          <button key={e.id} onClick={() => setEdificioSel(e.id)} style={{
+            background: edificioSel === e.id ? "var(--panel2)" : "var(--panel)",
+            border: `1px solid ${edificioSel === e.id ? e.color : "var(--border)"}`,
+            borderRadius: 8, padding: "7px 14px", fontSize: 12, cursor: "pointer",
+            color: edificioSel === e.id ? "var(--text)" : "var(--text2)", fontFamily: "'Sora', sans-serif",
+            display: "flex", alignItems: "center", gap: 6,
+          }}>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: e.color }} />
+            {e.nombre}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ background: "#0d1117", border: "1px solid var(--border)", borderRadius: 16, overflow: "hidden", maxWidth: 480 }}>
+        {/* Header */}
+        <div style={{ background: "#1e2631", padding: "12px 16px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid #2a3441" }}>
+          <div style={{ width: 36, height: 36, borderRadius: "50%", background: ed?.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🏢</div>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "#e9edef" }}>{ed?.nombre}</div>
+            <div style={{ fontSize: 11, color: "#8696a0" }}>{ed?.unidades} participantes · Bot activo 🟢</div>
+          </div>
+        </div>
+
+        {/* Messages */}
+        <div style={{ height: 380, overflowY: "auto", padding: "16px 12px", display: "flex", flexDirection: "column", gap: 10, background: "#0b141a" }}>
+          {msgs.map((m, i) => {
+            const isBot = m.from === "bot";
+            const isAlert = m.isAlert;
+            const isMe = m.from === "Vos";
+
+            if (isAlert) return (
+              <div key={i} style={{ background: "rgba(255,77,77,0.15)", border: "1px solid rgba(255,77,77,0.3)", borderRadius: 8, padding: "8px 12px", fontSize: 11, color: "#ff6b6b", textAlign: "center" }}>{m.text}</div>
+            );
+
+            return (
+              <div key={i} style={{ display: "flex", justifyContent: isMe ? "flex-end" : "flex-start", animation: "fadeUp 0.2s ease" }}>
+                <div style={{ maxWidth: "80%" }}>
+                  {!isMe && !isBot && <div style={{ fontSize: 10, color: ed?.color, marginBottom: 2, marginLeft: 4 }}>{m.from}</div>}
+                  <div style={{
+                    background: isMe ? "#005c4b" : isBot ? "#1f2c34" : "#1f2c34",
+                    borderRadius: isMe ? "12px 12px 2px 12px" : "12px 12px 12px 2px",
+                    padding: "8px 12px", fontSize: 13, color: "#e9edef", lineHeight: 1.5,
+                  }}>
+                    {isBot && <span style={{ fontSize: 10, color: "#8696a0", display: "block", marginBottom: 3 }}>🤖 Asistente</span>}
+                    {m.text}
+                    <div style={{ fontSize: 10, color: "#667781", textAlign: "right", marginTop: 2 }}>{m.time}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {typing && (
+            <div style={{ display: "flex", justifyContent: "flex-start" }}>
+              <div style={{ background: "#1f2c34", borderRadius: "12px 12px 12px 2px", padding: "10px 14px", display: "flex", gap: 4, alignItems: "center" }}>
+                <span style={{ fontSize: 10, color: "#8696a0", marginRight: 4 }}>🤖</span>
+                {[0, 1, 2].map(i => (
+                  <div key={i} style={{ width: 6, height: 6, borderRadius: "50%", background: "#8696a0", animation: `typingDot 1.2s ${i * 0.2}s infinite` }} />
+                ))}
+              </div>
+            </div>
+          )}
+          <div ref={chatEndRef} />
+        </div>
+
+        {/* Input */}
+        <div style={{ background: "#1e2631", padding: "10px 12px", display: "flex", gap: 8, borderTop: "1px solid #2a3441" }}>
+          <input value={mensaje} onChange={e => setMensaje(e.target.value)} onKeyDown={e => e.key === "Enter" && enviar()}
+            placeholder="Escribí un reclamo o consulta..."
+            style={{ flex: 1, background: "#2a3942", border: "none", borderRadius: 20, padding: "8px 14px", color: "#e9edef", fontSize: 13, outline: "none", fontFamily: "'Nunito', sans-serif" }} />
+          <button onClick={enviar} style={{ background: "#00a884", border: "none", borderRadius: "50%", width: 38, height: 38, fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>➤</button>
+        </div>
+      </div>
+
+      <div style={{ marginTop: 12, fontSize: 11, color: "var(--text3)" }}>
+        💡 Probá escribir: "hay una pérdida de agua", "el ascensor está parado", "olor a gas" o "el plomero no sabía nada"
+      </div>
+    </div>
+  );
+}
+
+// ─── PROVEEDORES ─────────────────────────────────────────────────────
+function Proveedores({ reclamos }) {
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700 }}>Proveedores</h1>
+        <p style={{ color: "var(--text2)", fontSize: 13 }}>Asignación automática por tipo de reclamo y edificio</p>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
+        {PROVEEDORES.map(p => {
+          const asignados = reclamos.filter(r => r.proveedorId === p.id && r.estado !== "resuelto");
+          const pendConf = asignados.filter(r => !r.proveedorConfirmo);
+          return (
+            <div key={p.id} style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <div style={{ fontSize: 28 }}>{p.emoji}</div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{p.nombre}</div>
+                  <div style={{ fontSize: 11, color: "var(--text2)", textTransform: "capitalize" }}>{p.tipo}</div>
+                </div>
+                {asignados.length > 0 && (
+                  <div style={{ marginLeft: "auto", background: "var(--blue-dim)", color: "var(--blue)", borderRadius: 8, padding: "3px 8px", fontSize: 11, fontWeight: 600 }}>{asignados.length} activos</div>
+                )}
+              </div>
+
+              <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 8 }}>
+                📞 {p.tel}
+              </div>
+
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 10 }}>
+                {EDIFICIOS.filter(e => p.edificios.includes(e.id)).map(e => (
+                  <span key={e.id} style={{ background: `${e.color}18`, color: e.color, border: `1px solid ${e.color}30`, borderRadius: 6, padding: "2px 7px", fontSize: 10 }}>{e.nombre.split(" ")[0]}</span>
+                ))}
+              </div>
+
+              {pendConf.length > 0 && (
+                <div style={{ background: "var(--amber-dim)", border: "1px solid var(--amber)30", borderRadius: 8, padding: "6px 10px", fontSize: 11, color: "var(--amber)" }}>
+                  ⏳ {pendConf.length} reclamo(s) sin confirmar · Recordatorio enviado
+                </div>
+              )}
+
+              {asignados.length === 0 && (
+                <div style={{ fontSize: 11, color: "var(--text3)" }}>Sin reclamos activos ✓</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── GASTOS ──────────────────────────────────────────────────────────
+function Gastos({ reclamos, gastosFijos, setGastosFijos, gastosExtra, setGastosExtra }) {
+  const [edificioSel, setEdificioSel] = useState(1);
+  const [showForm, setShowForm] = useState(false);
+  const ed = EDIFICIOS.find(e => e.id === edificioSel);
+  const unidades = UNIDADES[edificioSel] || [];
+
+  const [nuevo, setNuevo] = useState({
+    concepto: "", monto: "", reparto: "coeficiente", unidadAfectada: unidades[0]?.unidad || "",
+  });
+
+  const fijos = gastosFijos.filter(g => g.edificioId === edificioSel);
+  const extra = gastosExtra.filter(g => g.edificioId === edificioSel);
+  const reclamosConCosto = reclamos.filter(r => r.edificioId === edificioSel && r.costo);
+
+  const inputStyle = { background: "var(--panel2)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", color: "var(--text)", fontSize: 13, width: "100%", fontFamily: "'Sora', sans-serif" };
+
+  function agregarGasto() {
+    if (!nuevo.concepto.trim() || !nuevo.monto) return;
+    const id = Math.max(0, ...gastosExtra.map(g => g.id)) + 1;
+    setGastosExtra([...gastosExtra, {
+      id, edificioId: edificioSel, concepto: nuevo.concepto, monto: Number(nuevo.monto),
+      tipo: "extraordinario", reparto: nuevo.reparto,
+      unidadAfectada: nuevo.reparto === "unidad" ? nuevo.unidadAfectada : null,
+      fecha: new Date().toLocaleDateString("es-AR"),
+    }]);
+    setNuevo({ concepto: "", monto: "", reparto: "coeficiente", unidadAfectada: unidades[0]?.unidad || "" });
+    setShowForm(false);
+  }
+
+  function eliminarExtra(id) {
+    setGastosExtra(gastosExtra.filter(g => g.id !== id));
+  }
+
+  function actualizarFijo(id, monto) {
+    setGastosFijos(gastosFijos.map(g => g.id === id ? { ...g, monto: Number(monto) } : g));
+  }
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700 }}>Gastos</h1>
+        <p style={{ color: "var(--text2)", fontSize: 13 }}>Carga de gastos para liquidar expensas · Junio 2024</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+        {EDIFICIOS.map(e => (
+          <button key={e.id} onClick={() => setEdificioSel(e.id)} style={{
+            background: edificioSel === e.id ? "var(--panel2)" : "var(--panel)",
+            border: `1px solid ${edificioSel === e.id ? e.color : "var(--border)"}`,
+            borderRadius: 8, padding: "7px 14px", fontSize: 12, cursor: "pointer",
+            color: edificioSel === e.id ? "var(--text)" : "var(--text2)", fontFamily: "'Sora', sans-serif",
+            display: "flex", alignItems: "center", gap: 6,
+          }}>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: e.color }} />
+            {e.nombre}
+          </button>
+        ))}
+      </div>
+
+      {/* GASTOS FIJOS */}
+      <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>📌 Gastos fijos / recurrentes</div>
+          <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>Se cargan una vez y se repiten automáticamente cada mes. Editá el monto solo si cambia (ej: aumento de sueldo).</div>
+        </div>
+        <div>
+          {fijos.map(g => (
+            <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderTop: "1px solid var(--border)" }}>
+              <span style={{ fontSize: 13, flex: 1 }}>{g.concepto}</span>
+              <span style={{ fontSize: 11, color: "var(--text3)" }}>{TIPOS_REPARTO[g.reparto].emoji} {TIPOS_REPARTO[g.reparto].label}</span>
+              <span style={{ fontSize: 13, color: "var(--text3)" }}>$</span>
+              <input defaultValue={g.monto} onBlur={e => actualizarFijo(g.id, e.target.value)}
+                style={{ ...inputStyle, width: 110, fontFamily: "'JetBrains Mono', monospace", textAlign: "right" }} />
+            </div>
+          ))}
+          {fijos.length === 0 && <div style={{ padding: 16, fontSize: 12, color: "var(--text3)" }}>Sin gastos fijos configurados para este edificio.</div>}
+        </div>
+      </div>
+
+      {/* GASTOS DE RECLAMOS */}
+      <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", marginBottom: 16 }}>
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>🔧 Gastos de reclamos (automático)</div>
+          <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>Se suman solos cuando cerrás un reclamo y cargás su costo en la pestaña Reclamos.</div>
+        </div>
+        <div>
+          {reclamosConCosto.map(r => {
+            const prov = PROVEEDORES.find(p => p.id === r.proveedorId);
+            const esUnidad = r.unidad && r.unidad !== "—";
+            return (
+              <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderTop: "1px solid var(--border)" }}>
+                <span style={{ fontSize: 13, flex: 1 }}>{prov?.emoji} {prov?.nombre} · Reclamo #{r.id} ({r.tipo})</span>
+                <span style={{ fontSize: 11, color: "var(--text3)" }}>
+                  {esUnidad ? `🎯 Solo unidad ${r.unidad}` : "📐 Por coeficiente"}
+                </span>
+                <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: "var(--text2)" }}>${r.costo.toLocaleString("es-AR")}</span>
+              </div>
+            );
+          })}
+          {reclamosConCosto.length === 0 && <div style={{ padding: 16, fontSize: 12, color: "var(--text3)" }}>Sin gastos de reclamos este mes.</div>}
+        </div>
+      </div>
+
+      {/* GASTOS EXTRAORDINARIOS */}
+      <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 13, fontWeight: 600 }}>➕ Gastos extraordinarios / puntuales</div>
+            <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>Cargá acá cosas que no vienen de un reclamo (ej: bomba de agua, pintura).</div>
+          </div>
+          <button onClick={() => setShowForm(!showForm)} style={{
+            background: "var(--blue)", color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px",
+            fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif", flexShrink: 0,
+          }}>+ Agregar gasto</button>
+        </div>
+
+        {showForm && (
+          <div style={{ padding: 16, borderTop: "1px solid var(--border)", background: "var(--panel2)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 10, marginBottom: 10 }}>
+              <input placeholder="Concepto (ej: Pintura palier)" value={nuevo.concepto} onChange={e => setNuevo({ ...nuevo, concepto: e.target.value })} style={inputStyle} />
+              <input placeholder="$ Monto" value={nuevo.monto} onChange={e => setNuevo({ ...nuevo, monto: e.target.value })} style={{ ...inputStyle, fontFamily: "'JetBrains Mono', monospace" }} />
+            </div>
+            <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 6 }}>¿Cómo se reparte este gasto?</div>
+            <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+              {Object.entries(TIPOS_REPARTO).map(([key, t]) => (
+                <button key={key} onClick={() => setNuevo({ ...nuevo, reparto: key })} style={{
+                  background: nuevo.reparto === key ? "var(--blue-dim)" : "var(--panel)",
+                  border: `1px solid ${nuevo.reparto === key ? "var(--blue)" : "var(--border)"}`,
+                  borderRadius: 8, padding: "8px 12px", fontSize: 12, cursor: "pointer",
+                  color: nuevo.reparto === key ? "var(--blue)" : "var(--text2)", fontFamily: "'Sora', sans-serif",
+                  textAlign: "left", flex: 1, minWidth: 150,
+                }}>
+                  <div style={{ fontWeight: 600 }}>{t.emoji} {t.label}</div>
+                  <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 2 }}>{t.desc}</div>
+                </button>
+              ))}
+            </div>
+            {nuevo.reparto === "unidad" && (
+              <div style={{ marginBottom: 10 }}>
+                <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 6 }}>¿Qué unidad lo paga?</div>
+                <select value={nuevo.unidadAfectada} onChange={e => setNuevo({ ...nuevo, unidadAfectada: e.target.value })} style={inputStyle}>
+                  {unidades.map(u => <option key={u.unidad} value={u.unidad}>{u.unidad}</option>)}
+                </select>
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={agregarGasto} style={{ background: "var(--blue)", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>Guardar</button>
+              <button onClick={() => setShowForm(false)} style={{ background: "var(--panel)", color: "var(--text2)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 16px", fontSize: 13, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>Cancelar</button>
+            </div>
+          </div>
+        )}
+
+        <div>
+          {extra.map(g => (
+            <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderTop: "1px solid var(--border)" }}>
+              <span style={{ fontSize: 13, flex: 1 }}>{g.concepto}</span>
+              <span style={{ fontSize: 11, color: "var(--text3)" }}>
+                {TIPOS_REPARTO[g.reparto].emoji} {g.reparto === "unidad" ? `Solo ${g.unidadAfectada}` : TIPOS_REPARTO[g.reparto].label}
+              </span>
+              <span style={{ fontSize: 11, color: "var(--text3)" }}>{g.fecha}</span>
+              <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace" }}>${g.monto.toLocaleString("es-AR")}</span>
+              <button onClick={() => eliminarExtra(g.id)} style={{ background: "var(--red-dim)", color: "var(--red)", border: "1px solid var(--red)30", borderRadius: 6, padding: "3px 8px", fontSize: 11, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>✕</button>
+            </div>
+          ))}
+          {extra.length === 0 && <div style={{ padding: 16, fontSize: 12, color: "var(--text3)" }}>Sin gastos extraordinarios cargados este mes.</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── EXPENSAS ────────────────────────────────────────────────────────
+function Expensas({ reclamos, gastosFijos, gastosExtra }) {
+  const [edificioSel, setEdificioSel] = useState(1);
+  const ed = EDIFICIOS.find(e => e.id === edificioSel);
+  const unidades = UNIDADES[edificioSel] || [];
+
+  const fijos = gastosFijos.filter(g => g.edificioId === edificioSel);
+  const extra = gastosExtra.filter(g => g.edificioId === edificioSel);
+  const gastosReclamos = reclamos.filter(r => r.edificioId === edificioSel && r.costo);
+
+  // Unificar todos los gastos con su tipo de reparto
+  const items = [
+    ...fijos.map(g => ({ concepto: g.concepto, monto: g.monto, reparto: g.reparto, unidadAfectada: null, origen: "Fijo" })),
+    ...extra.map(g => ({ concepto: g.concepto, monto: g.monto, reparto: g.reparto, unidadAfectada: g.unidadAfectada, origen: "Extraordinario" })),
+    ...gastosReclamos.map(r => {
+      const prov = PROVEEDORES.find(p => p.id === r.proveedorId);
+      const esUnidad = r.unidad && r.unidad !== "—";
+      return {
+        concepto: `${prov?.emoji || "🔧"} ${prov?.nombre || "Proveedor"} · Reclamo #${r.id} (${r.tipo})`,
+        monto: r.costo,
+        reparto: esUnidad ? "unidad" : "coeficiente",
+        unidadAfectada: esUnidad ? r.unidad : null,
+        origen: "Reclamo",
+      };
+    }),
+  ];
+
+  const total = items.reduce((s, i) => s + i.monto, 0);
+
+  // Calcular cuánto paga cada unidad
+  const totalCoeficientePool = items.filter(i => i.reparto === "coeficiente").reduce((s, i) => s + i.monto, 0);
+  const totalIgualitarioPool = items.filter(i => i.reparto === "igualitario").reduce((s, i) => s + i.monto, 0);
+  const porUnidadIgualitario = unidades.length ? totalIgualitarioPool / unidades.length : 0;
+
+  const detalle = unidades.map(u => {
+    const porCoeficiente = totalCoeficientePool * (u.coef / 100);
+    const gastosPropios = items.filter(i => i.reparto === "unidad" && i.unidadAfectada === u.unidad).reduce((s, i) => s + i.monto, 0);
+    const totalUnidad = porCoeficiente + porUnidadIgualitario + gastosPropios;
+    return { ...u, porCoeficiente, porUnidadIgualitario, gastosPropios, totalUnidad };
+  });
+
+  const porUnidadPromedio = unidades.length ? total / unidades.length : 0;
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700 }}>Expensas</h1>
+        <p style={{ color: "var(--text2)", fontSize: 13 }}>Liquidación automática · Junio 2024</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+        {EDIFICIOS.map(e => (
+          <button key={e.id} onClick={() => setEdificioSel(e.id)} style={{
+            background: edificioSel === e.id ? "var(--panel2)" : "var(--panel)",
+            border: `1px solid ${edificioSel === e.id ? e.color : "var(--border)"}`,
+            borderRadius: 8, padding: "7px 14px", fontSize: 12, cursor: "pointer",
+            color: edificioSel === e.id ? "var(--text)" : "var(--text2)", fontFamily: "'Sora', sans-serif",
+            display: "flex", alignItems: "center", gap: 6,
+          }}>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: e.color }} />
+            {e.nombre}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+        <div style={{ background: "var(--blue-dim)", border: "1px solid var(--blue)25", borderRadius: 12, padding: 16 }}>
+          <div style={{ fontSize: 11, color: "var(--text2)", marginBottom: 4 }}>Total consorcio</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: "var(--blue)", fontFamily: "'JetBrains Mono', monospace" }}>${Math.round(total).toLocaleString("es-AR")}</div>
+        </div>
+        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: 16 }}>
+          <div style={{ fontSize: 11, color: "var(--text2)", marginBottom: 4 }}>Por unidad (promedio)</div>
+          <div style={{ fontSize: 24, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace" }}>${Math.round(porUnidadPromedio).toLocaleString("es-AR")}</div>
+        </div>
+        <div style={{ background: "var(--red-dim)", border: "1px solid var(--red)25", borderRadius: 12, padding: 16 }}>
+          <div style={{ fontSize: 11, color: "var(--text2)", marginBottom: 4 }}>Gastos por reclamos</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: "var(--red)", fontFamily: "'JetBrains Mono', monospace" }}>${gastosReclamos.reduce((s, r) => s + r.costo, 0).toLocaleString("es-AR")}</div>
+        </div>
+      </div>
+
+      {/* Detalle de gastos */}
+      <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", marginBottom: 20 }}>
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)", fontSize: 13, fontWeight: 600 }}>Detalle de gastos del mes</div>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ background: "var(--panel2)" }}>
+              {["Concepto", "Origen", "Reparto", "Monto"].map(h => (
+                <th key={h} style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, color: "var(--text3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5 }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((it, i) => (
+              <tr key={i} style={{ borderTop: "1px solid var(--border)" }}>
+                <td style={{ padding: "11px 16px", fontSize: 13 }}>{it.concepto}</td>
+                <td style={{ padding: "11px 16px" }}>
+                  <span style={{
+                    background: it.origen === "Fijo" ? "var(--blue-dim)" : it.origen === "Reclamo" ? "var(--amber-dim)" : "var(--green-dim)",
+                    color: it.origen === "Fijo" ? "var(--blue)" : it.origen === "Reclamo" ? "var(--amber)" : "var(--green)",
+                    borderRadius: 6, padding: "2px 8px", fontSize: 11,
+                  }}>{it.origen}</span>
+                </td>
+                <td style={{ padding: "11px 16px", fontSize: 11, color: "var(--text3)" }}>
+                  {TIPOS_REPARTO[it.reparto].emoji} {it.reparto === "unidad" ? `Solo ${it.unidadAfectada}` : TIPOS_REPARTO[it.reparto].label}
+                </td>
+                <td style={{ padding: "11px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: 13 }}>${it.monto.toLocaleString("es-AR")}</td>
+              </tr>
+            ))}
+            <tr style={{ borderTop: "2px solid var(--border)", background: "var(--panel2)" }}>
+              <td colSpan={3} style={{ padding: "12px 16px", fontSize: 13, fontWeight: 700 }}>TOTAL</td>
+              <td style={{ padding: "12px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: 15, fontWeight: 700, color: "var(--blue)" }}>${Math.round(total).toLocaleString("es-AR")}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Vista previa por unidad */}
+      <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", marginBottom: 20 }}>
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>Vista previa por unidad</div>
+          <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>Calculado según el coeficiente de cada unidad + gastos propios.</div>
+        </div>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ background: "var(--panel2)" }}>
+              {["Unidad", "Coef.", "Gastos comunes", "Gastos propios", "Total a pagar"].map(h => (
+                <th key={h} style={{ padding: "10px 16px", textAlign: "left", fontSize: 11, color: "var(--text3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5 }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {detalle.map(u => (
+              <tr key={u.unidad} style={{ borderTop: "1px solid var(--border)" }}>
+                <td style={{ padding: "10px 16px", fontSize: 13, fontWeight: 600 }}>{u.unidad}</td>
+                <td style={{ padding: "10px 16px", fontSize: 12, color: "var(--text3)", fontFamily: "'JetBrains Mono', monospace" }}>{u.coef}%</td>
+                <td style={{ padding: "10px 16px", fontSize: 13, fontFamily: "'JetBrains Mono', monospace" }}>${Math.round(u.porCoeficiente + u.porUnidadIgualitario).toLocaleString("es-AR")}</td>
+                <td style={{ padding: "10px 16px", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: u.gastosPropios ? "var(--amber)" : "var(--text3)" }}>
+                  {u.gastosPropios ? `$${u.gastosPropios.toLocaleString("es-AR")}` : "—"}
+                </td>
+                <td style={{ padding: "10px 16px", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, color: "var(--green)" }}>${Math.round(u.totalUnidad).toLocaleString("es-AR")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button style={{
+          background: "var(--blue)", color: "#fff", border: "none", borderRadius: 10, padding: "12px 20px",
+          fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif",
+        }}>✓ Confirmar y generar links de pago</button>
+      </div>
+
+      <div style={{ marginTop: 16, background: "var(--green-dim)", border: "1px solid var(--green)30", borderRadius: 12, padding: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <span style={{ fontSize: 20 }}>📱</span>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "var(--green)", marginBottom: 2 }}>Notificación lista para enviar</div>
+          <div style={{ fontSize: 12, color: "var(--text2)" }}>
+            "📋 Expensas Junio · {ed?.nombre} · Promedio por unidad: ${Math.round(porUnidadPromedio).toLocaleString("es-AR")} · Vto: 10 de julio"
+          </div>
+        </div>
+        <button style={{ background: "var(--green)", color: "#fff", border: "none", borderRadius: 8, padding: "7px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif", flexShrink: 0 }}>
+          Enviar por WhatsApp
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP RESIDENTE (PWA móvil) ─────────────────────────────────────
+function ResidentApp({ edificioId, unidad, reclamos, setReclamos, gastosFijos, gastosExtra }) {
+  const [tab, setTab] = useState("inicio");
+  const [comprobante, setComprobante] = useState(null);
+  const [procesando, setProcesando] = useState(false);
+  const [pagoConfirmado, setPagoConfirmado] = useState(false);
+  const [reclamoTexto, setReclamoTexto] = useState("");
+  const [reclamoEnviado, setReclamoEnviado] = useState(false);
+  const fileRef = useRef(null);
+
+  const ed = EDIFICIOS.find(e => e.id === edificioId) || EDIFICIOS[0];
+  const unidades = UNIDADES[ed.id] || [];
+  const miUnidad = unidades.find(u => u.unidad === unidad) || unidades[0];
+
+  // Misma lógica de cálculo que Expensas, pero para esta unidad
+  const fijos = gastosFijos.filter(g => g.edificioId === ed.id);
+  const extra = gastosExtra.filter(g => g.edificioId === ed.id);
+  const gastosReclamos = reclamos.filter(r => r.edificioId === ed.id && r.costo);
+
+  const items = [
+    ...fijos.map(g => ({ monto: g.monto, reparto: g.reparto, unidadAfectada: null })),
+    ...extra.map(g => ({ monto: g.monto, reparto: g.reparto, unidadAfectada: g.unidadAfectada })),
+    ...gastosReclamos.map(r => {
+      const esUnidad = r.unidad && r.unidad !== "—";
+      return { monto: r.costo, reparto: esUnidad ? "unidad" : "coeficiente", unidadAfectada: esUnidad ? r.unidad : null };
+    }),
+  ];
+  const totalCoeficientePool = items.filter(i => i.reparto === "coeficiente").reduce((s, i) => s + i.monto, 0);
+  const totalIgualitarioPool = items.filter(i => i.reparto === "igualitario").reduce((s, i) => s + i.monto, 0);
+  const porUnidadIgualitario = unidades.length ? totalIgualitarioPool / unidades.length : 0;
+  const porCoeficiente = miUnidad ? totalCoeficientePool * (miUnidad.coef / 100) : 0;
+  const gastosPropios = items.filter(i => i.reparto === "unidad" && i.unidadAfectada === unidad).reduce((s, i) => s + i.monto, 0);
+  const totalAPagar = Math.round(porCoeficiente + porUnidadIgualitario + gastosPropios);
+
+  const alias = `${ed.nombre.split(" ")[0].toLowerCase()}.${(unidad || "").toLowerCase().replace("°", "")}.expensas`;
+
+  const historial = [
+    { mes: "Mayo 2024", monto: Math.round(totalAPagar * 0.94), estado: "pagado", fecha: "2024-05-09" },
+    { mes: "Abril 2024", monto: Math.round(totalAPagar * 0.91), estado: "pagado", fecha: "2024-04-08" },
+    { mes: "Marzo 2024", monto: Math.round(totalAPagar * 0.89), estado: "pagado", fecha: "2024-03-10" },
+  ];
+
+  function subirComprobante(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setComprobante(file.name);
+    setProcesando(true);
+    setTimeout(() => {
+      setProcesando(false);
+      setPagoConfirmado(true);
+    }, 2200);
+  }
+
+  function enviarReclamo() {
+    if (!reclamoTexto.trim()) return;
+    const id = Math.max(...reclamos.map(r => r.id), 0) + 1;
+    setReclamos(prev => [{
+      id, edificioId: ed.id, unidad, residente: `${unidad} (App)`, tipo: "otro",
+      descripcion: reclamoTexto, prioridad: "normal", estado: "abierto",
+      fecha: new Date().toLocaleString("es-AR"), proveedorId: null, costo: null, proveedorConfirmo: false,
+    }, ...prev]);
+    setReclamoTexto("");
+    setReclamoEnviado(true);
+    setTimeout(() => setReclamoEnviado(false), 4000);
+  }
+
+  const wrap = { maxWidth: 460, margin: "0 auto", paddingBottom: 90 };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column" }}>
+      {/* Header */}
+      <div style={{ background: "var(--panel)", borderBottom: "1px solid var(--border)", padding: "16px 20px", position: "sticky", top: 0, zIndex: 10 }}>
+        <div style={wrap}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: ed.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🏢</div>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>{ed.nombre}</div>
+              <div style={{ fontSize: 11, color: "var(--text2)" }}>Unidad {unidad}</div>
+            </div>
+            <div style={{ marginLeft: "auto", fontSize: 11, color: "var(--blue)", fontWeight: 700, letterSpacing: 1 }}>CONSORCIOPRO</div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ flex: 1, padding: "16px 20px", animation: "fadeUp 0.3s ease" }}>
+        <div style={wrap}>
+
+          {tab === "inicio" && (
+            <>
+              {/* Estado de cuenta */}
+              <div style={{
+                background: pagoConfirmado ? "var(--green-dim)" : "var(--blue-dim)",
+                border: `1px solid ${pagoConfirmado ? "var(--green)40" : "var(--blue)40"}`,
+                borderRadius: 16, padding: 20, marginBottom: 16, textAlign: "center",
+              }}>
+                {pagoConfirmado ? (
+                  <>
+                    <div style={{ fontSize: 32, marginBottom: 6 }}>✅</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: "var(--green)" }}>¡Pago recibido!</div>
+                    <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>Gracias, ya está registrado. Te llega la confirmación por WhatsApp.</div>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ fontSize: 12, color: "var(--text2)", marginBottom: 4 }}>Expensas de Junio 2024</div>
+                    <div style={{ fontSize: 36, fontWeight: 800, color: "var(--blue)", fontFamily: "'JetBrains Mono', monospace" }}>${totalAPagar.toLocaleString("es-AR")}</div>
+                    <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>Vencimiento: 10 de julio</div>
+                  </>
+                )}
+              </div>
+
+              {/* Métodos de pago */}
+              {!pagoConfirmado && (
+                <>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text2)", marginBottom: 8, textTransform: "uppercase", letterSpacing: 1 }}>Formas de pago</div>
+
+                  <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 14, padding: 16, marginBottom: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                      <span style={{ fontSize: 20 }}>💳</span>
+                      <div style={{ fontWeight: 600, fontSize: 13 }}>Link de pago (Mercado Pago)</div>
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 12 }}>Tarjeta, dinero en cuenta, QR o efectivo en Rapipago/Pago Fácil.</div>
+                    <button style={{ width: "100%", background: "var(--blue)", color: "#fff", border: "none", borderRadius: 10, padding: "12px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>
+                      Pagar ${totalAPagar.toLocaleString("es-AR")} →
+                    </button>
+                  </div>
+
+                  <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 14, padding: 16, marginBottom: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                      <span style={{ fontSize: 20 }}>🏦</span>
+                      <div style={{ fontWeight: 600, fontSize: 13 }}>Transferencia (gratis)</div>
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 10 }}>Transferí desde tu banco o billetera a este alias:</div>
+                    <div style={{ background: "var(--panel2)", border: "1px solid var(--border)", borderRadius: 10, padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: "var(--green)" }}>{alias}</span>
+                      <span style={{ fontSize: 11, color: "var(--text3)" }}>📋 copiar</span>
+                    </div>
+                    <button onClick={() => fileRef.current?.click()} style={{ width: "100%", background: "var(--panel2)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 10, padding: "12px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>
+                      📎 Subir comprobante (opcional)
+                    </button>
+                    <input ref={fileRef} type="file" accept="image/*,application/pdf" capture="environment" style={{ display: "none" }} onChange={subirComprobante} />
+
+                    {comprobante && (
+                      <div style={{ marginTop: 10, background: procesando ? "var(--amber-dim)" : "var(--green-dim)", border: `1px solid ${procesando ? "var(--amber)" : "var(--green)"}30`, borderRadius: 10, padding: "10px 12px", fontSize: 12, color: procesando ? "var(--amber)" : "var(--green)", display: "flex", alignItems: "center", gap: 8 }}>
+                        {procesando ? (
+                          <>⏳ Leyendo comprobante con IA... ({comprobante})</>
+                        ) : (
+                          <>✅ Comprobante leído: monto y alias coinciden. ¡Gracias!</>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 14, padding: "14px 16px", display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontSize: 18 }}>📊</span>
+                <div style={{ fontSize: 12, color: "var(--text2)" }}>
+                  Tu coeficiente: <strong style={{ color: "var(--text)" }}>{miUnidad?.coef}%</strong>
+                  {gastosPropios > 0 && <> · Incluye gasto propio: <strong style={{ color: "var(--amber)" }}>${gastosPropios.toLocaleString("es-AR")}</strong></>}
+                </div>
+              </div>
+            </>
+          )}
+
+          {tab === "historial" && (
+            <>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Historial de pagos</div>
+              {historial.map((h, i) => (
+                <div key={i} style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: "14px 16px", marginBottom: 8, display: "flex", alignItems: "center", gap: 12 }}>
+                  <span style={{ fontSize: 18 }}>✅</span>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>{h.mes}</div>
+                    <div style={{ fontSize: 11, color: "var(--text3)" }}>Pagado el {h.fecha}</div>
+                  </div>
+                  <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: "var(--green)" }}>${h.monto.toLocaleString("es-AR")}</div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {tab === "reclamo" && (
+            <>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Hacer un reclamo</div>
+              <div style={{ fontSize: 12, color: "var(--text2)", marginBottom: 14 }}>Contanos qué pasa, lo registramos al instante y avisamos a quien corresponda.</div>
+
+              {reclamoEnviado ? (
+                <div style={{ background: "var(--green-dim)", border: "1px solid var(--green)30", borderRadius: 14, padding: 20, textAlign: "center" }}>
+                  <div style={{ fontSize: 28, marginBottom: 6 }}>✅</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--green)" }}>¡Recibido!</div>
+                  <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>Ya lo estamos viendo. Te avisamos por WhatsApp con novedades.</div>
+                </div>
+              ) : (
+                <>
+                  <textarea value={reclamoTexto} onChange={e => setReclamoTexto(e.target.value)} placeholder="Ej: hay una pérdida de agua en la cocina..."
+                    style={{ width: "100%", minHeight: 120, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: 14, color: "var(--text)", fontSize: 13, fontFamily: "'Sora', sans-serif", resize: "vertical", marginBottom: 12 }} />
+                  <button onClick={enviarReclamo} style={{ width: "100%", background: "var(--blue)", color: "#fff", border: "none", borderRadius: 10, padding: "13px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>
+                    Enviar reclamo
+                  </button>
+                </>
+              )}
+            </>
+          )}
+
+        </div>
+      </div>
+
+      {/* Bottom nav */}
+      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "var(--panel)", borderTop: "1px solid var(--border)", display: "flex", justifyContent: "center", zIndex: 20 }}>
+        <div style={{ ...wrap, display: "flex", padding: "10px 20px" }}>
+          {[
+            { id: "inicio", icon: "🏠", label: "Inicio" },
+            { id: "historial", icon: "📊", label: "Historial" },
+            { id: "reclamo", icon: "📋", label: "Reclamo" },
+          ].map(t => (
+            <div key={t.id} onClick={() => setTab(t.id)} style={{
+              flex: 1, textAlign: "center", cursor: "pointer",
+              color: tab === t.id ? "var(--blue)" : "var(--text3)",
+            }}>
+              <div style={{ fontSize: 19 }}>{t.icon}</div>
+              <div style={{ fontSize: 10, fontWeight: 600, marginTop: 2 }}>{t.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── LINKS PERSONALES (panel admin) ────────────────────────────────
+function LinksResidentes() {
+  const [edificioSel, setEdificioSel] = useState(1);
+  const [copiado, setCopiado] = useState(null);
+  const ed = EDIFICIOS.find(e => e.id === edificioSel);
+  const unidades = UNIDADES[edificioSel] || [];
+
+  function linkPara(unidad) {
+    const base = window.location.origin + window.location.pathname;
+    return `${base}?vista=residente&edificio=${edificioSel}&unidad=${encodeURIComponent(unidad)}`;
+  }
+
+  function copiar(unidad) {
+    const link = linkPara(unidad);
+    navigator.clipboard?.writeText(link).catch(() => {});
+    setCopiado(unidad);
+    setTimeout(() => setCopiado(null), 1500);
+  }
+
+  return (
+    <div style={{ animation: "fadeUp 0.3s ease" }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700 }}>App Residente — Links personales</h1>
+        <p style={{ color: "var(--text2)", fontSize: 13 }}>Cada unidad tiene su propio link. Lo mandás una vez por WhatsApp y lo guardan como app en su celular.</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+        {EDIFICIOS.map(e => (
+          <button key={e.id} onClick={() => setEdificioSel(e.id)} style={{
+            background: edificioSel === e.id ? "var(--panel2)" : "var(--panel)",
+            border: `1px solid ${edificioSel === e.id ? e.color : "var(--border)"}`,
+            borderRadius: 8, padding: "7px 14px", fontSize: 12, cursor: "pointer",
+            color: edificioSel === e.id ? "var(--text)" : "var(--text2)", fontFamily: "'Sora', sans-serif",
+            display: "flex", alignItems: "center", gap: 6,
+          }}>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: e.color }} />
+            {e.nombre}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ background: "var(--blue-dim)", border: "1px solid var(--blue)25", borderRadius: 12, padding: 14, marginBottom: 16, fontSize: 12, color: "var(--text2)" }}>
+        💡 <strong style={{ color: "var(--text)" }}>Cómo lo usa el residente:</strong> abre el link en Chrome o Safari → menú → <em>"Agregar a pantalla de inicio"</em> → queda como app con ícono, sin tienda de aplicaciones.
+      </div>
+
+      <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+        {unidades.map((u, i) => (
+          <div key={u.unidad} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderTop: i ? "1px solid var(--border)" : "none" }}>
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: ed.color, flexShrink: 0 }} />
+            <span style={{ fontSize: 13, fontWeight: 600, width: 50 }}>{u.unidad}</span>
+            <span style={{ fontSize: 11, color: "var(--text3)", fontFamily: "'JetBrains Mono', monospace", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {linkPara(u.unidad)}
+            </span>
+            <button onClick={() => copiar(u.unidad)} style={{
+              background: copiado === u.unidad ? "var(--green-dim)" : "var(--blue-dim)",
+              color: copiado === u.unidad ? "var(--green)" : "var(--blue)",
+              border: `1px solid ${copiado === u.unidad ? "var(--green)40" : "var(--blue)40"}`,
+              borderRadius: 8, padding: "5px 12px", fontSize: 11, cursor: "pointer", fontFamily: "'Sora', sans-serif", flexShrink: 0,
+            }}>{copiado === u.unidad ? "✓ Copiado" : "Copiar"}</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────
+function App() {
+  const [activeSection, setActiveSection] = useState("dashboard");
+  const [edificioActivo, setEdificioActivo] = useState(null);
+  const [reclamos, setReclamos] = useState(INIT_RECLAMOS);
+  const [gastosFijos, setGastosFijos] = useState(GASTOS_FIJOS_INIT);
+  const [gastosExtra, setGastosExtra] = useState(GASTOS_EXTRA_INIT);
+
+  // Routing simple por query string: ?vista=residente&edificio=1&unidad=3°B
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("vista") === "residente") {
+    const edificioId = Number(params.get("edificio")) || 1;
+    const unidad = params.get("unidad") || (UNIDADES[edificioId]?.[0]?.unidad ?? "PB");
+    return (
+      <>
+        <style>{FONTS + css}</style>
+        <ResidentApp
+          edificioId={edificioId} unidad={unidad}
+          reclamos={reclamos} setReclamos={setReclamos}
+          gastosFijos={gastosFijos} gastosExtra={gastosExtra}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <style>{FONTS + css}</style>
+      <div style={{ display: "flex", minHeight: "100vh" }}>
+        <Sidebar
+          activeSection={activeSection} setActiveSection={setActiveSection}
+          edificioActivo={edificioActivo} setEdificioActivo={setEdificioActivo}
+          reclamos={reclamos}
+        />
+        <main className="app-main" style={{ marginLeft: 220, flex: 1, padding: 28, minHeight: "100vh" }}>
+          {activeSection === "dashboard" && <Dashboard reclamos={reclamos} edificioActivo={edificioActivo} />}
+          {activeSection === "reclamos" && <Reclamos reclamos={reclamos} setReclamos={setReclamos} edificioActivo={edificioActivo} />}
+          {activeSection === "whatsapp" && <WhatsAppBot reclamos={reclamos} setReclamos={setReclamos} />}
+          {activeSection === "proveedores" && <Proveedores reclamos={reclamos} />}
+          {activeSection === "gastos" && <Gastos reclamos={reclamos} gastosFijos={gastosFijos} setGastosFijos={setGastosFijos} gastosExtra={gastosExtra} setGastosExtra={setGastosExtra} />}
+          {activeSection === "expensas" && <Expensas reclamos={reclamos} gastosFijos={gastosFijos} gastosExtra={gastosExtra} />}
+          {activeSection === "links" && <LinksResidentes />}
+        </main>
+      </div>
+    </>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
